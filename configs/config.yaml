@@ -1,0 +1,13 @@
+http_address: ":18334"
+api_key: "development-key"
+log_level: "info"
+state_file: "data/state.json"
+max_body_bytes: 2097152
+request_timeout: "10s"
+rate_limit_per_min: 600
+max_flows: 4096
+flow_idle_timeout: "5m"
+max_stream_bytes: 1048576
+max_evidence: 10000
+retention_interval: "1m"
+

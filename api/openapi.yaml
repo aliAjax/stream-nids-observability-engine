@@ -1,0 +1,125 @@
+openapi: 3.1.0
+info:
+  title: Stream NIDS Engine API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:18334
+security:
+  - apiKey: []
+paths:
+  /healthz:
+    get:
+      security: []
+      responses:
+        "200": {description: Process is alive}
+  /readyz:
+    get:
+      security: []
+      responses:
+        "200": {description: Data and control planes are ready}
+  /metrics:
+    get:
+      security: []
+      responses:
+        "200": {description: Prometheus text metrics}
+  /v1/status:
+    get:
+      responses:
+        "200": {description: Bounded runtime state}
+  /v1/rules/validate:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RuleSetRequest"}
+      responses:
+        "200": {description: Validation result}
+  /v1/rule-versions:
+    get:
+      responses:
+        "200": {description: Version list}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RuleSetRequest"}
+      responses:
+        "201": {description: Draft created}
+  /v1/rule-versions/{version}/publish:
+    post:
+      parameters:
+        - in: path
+          name: version
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        "200": {description: Version atomically published}
+  /v1/packets:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PacketRequest"}
+      responses:
+        "202": {description: Packet decoded and evaluated}
+  /v1/flows:
+    get:
+      responses:
+        "200": {description: Recent bounded flows}
+  /v1/findings:
+    get:
+      parameters:
+        - in: query
+          name: rule_id
+          schema: {type: string}
+        - in: query
+          name: flow_key
+          schema: {type: string}
+        - in: query
+          name: since
+          schema: {type: string, format: date-time}
+      responses:
+        "200": {description: Matching evidence records}
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    PacketRequest:
+      type: object
+      required: [data]
+      properties:
+        data: {type: string, contentEncoding: base64}
+        encoding: {type: string, enum: [base64]}
+        timestamp: {type: string, format: date-time}
+        wire_length: {type: integer, minimum: 0}
+    RuleSetRequest:
+      type: object
+      required: [rules, actor, reason]
+      properties:
+        actor: {type: string}
+        reason: {type: string}
+        rules:
+          type: array
+          maxItems: 1000
+          items:
+            type: object
+            required: [id, name, protocol, direction, action, severity, enabled]
+            properties:
+              id: {type: string}
+              name: {type: string}
+              protocol: {type: string, enum: [any, tcp, udp, icmp, http, tls, dns, ssh]}
+              direction: {type: string, enum: [any, a_to_b, b_to_a]}
+              contains: {type: string}
+              regex: {type: string, maxLength: 512}
+              http_method: {type: string}
+              http_path_prefix: {type: string}
+              action: {type: string, enum: [alert, tag, drop_hint]}
+              severity: {type: integer, minimum: 1, maximum: 10}
+              enabled: {type: boolean}
+

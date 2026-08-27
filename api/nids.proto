@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package nids.v1;
+
+option go_package = "github.com/enterprise-labs/stream-nids-engine/api/nidsv1";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+service DetectionService {
+  rpc Observe(ObserveRequest) returns (ObserveResponse);
+  rpc ObserveStream(stream ObserveRequest) returns (stream ObserveResponse);
+  rpc StreamFindings(StreamFindingsRequest) returns (stream Finding);
+}
+
+message ObserveRequest {
+  bytes ethernet_frame = 1;
+  google.protobuf.Timestamp observed_at = 2;
+  uint32 wire_length = 3;
+}
+
+message ObserveResponse {
+  string packet_digest = 1;
+  string flow_key = 2;
+  string application_protocol = 3;
+  repeated Finding findings = 4;
+}
+
+message StreamFindingsRequest {
+  uint64 after_sequence = 1;
+  repeated string rule_ids = 2;
+  uint32 minimum_severity = 3;
+}
+
+message Finding {
+  string id = 1;
+  string rule_id = 2;
+  uint64 rule_version = 3;
+  uint32 severity = 4;
+  string action = 5;
+  string flow_key = 6;
+  string packet_digest = 7;
+  string protocol = 8;
+  google.protobuf.Timestamp observed_at = 9;
+  google.protobuf.Struct evidence = 10;
+}
+
