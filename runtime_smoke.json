@@ -1,0 +1,10 @@
+{
+  "mode": "service",
+  "project_intro": "基于 Go 实现的流式网络入侵检测引擎 Web 服务项目，一款后端安全服务，完成网络报文解析、规则发布与威胁证据查询。",
+  "start": "go run ./cmd/server -config configs/config.yaml",
+  "ready_url": "http://127.0.0.1:18334/readyz",
+  "ready_status": 200,
+  "shutdown_signal": "SIGTERM",
+  "startup_timeout_seconds": 30,
+  "health_timeout_seconds": 5
+}
