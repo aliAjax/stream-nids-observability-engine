@@ -1,0 +1,30 @@
+services:
+  nids:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "18334:18334"
+    environment:
+      NIDS_HTTP_ADDRESS: ":18334"
+      NIDS_API_KEY: "development-key"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: [database]
+    environment:
+      POSTGRES_USER: nids
+      POSTGRES_PASSWORD: nids
+      POSTGRES_DB: nids
+    ports:
+      - "15434:5432"
+    volumes:
+      - ../migrations:/docker-entrypoint-initdb.d:ro
+
